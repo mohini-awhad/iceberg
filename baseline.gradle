@@ -36,7 +36,11 @@ subprojects {
 
   // Thus we concede to applying all of the Baseline plugins individually on all the projects we are
   // ready to enforce linting on.
-  apply plugin: 'org.inferred.processors'
+  // gradle-processors uses Project#convention, which Gradle 9 removed; annotation processors still
+  // resolve via compileOnly/annotationProcessor from the root build.
+  if (org.gradle.util.GradleVersion.current().compareTo(org.gradle.util.GradleVersion.version('9.0')) < 0) {
+    apply plugin: 'org.inferred.processors'
+  }
   if (!project.hasProperty('quick')) {
     apply plugin: 'com.palantir.baseline-checkstyle'
     apply plugin: 'com.palantir.baseline-error-prone'
